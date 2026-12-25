@@ -1,28 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weather App</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SkyBloom | Local Weather &amp; Forecast</title>
+  <link rel="icon" type="image/svg+xml" href="skybloom.svg" />
   <link rel="stylesheet" href="main.css" />
-</head>
-<body>
-  <div class="app-wrap">
-    <header>
-      <input type="text" autocomplete="off" class="search-box" placeholder="Search for a city..." />
-    </header>
-    <main>
-      <section class="location">
-        <div class="city">Pune, IN  </div>
-        <div class="date">Thursday 14 DEC 2022</div>
-      </section>
-      <div class="current">
-        <div class="temp">15<span>°c</span></div>
-        <div class="weather">Sunny</div>
-        <div class="hi-low">13°c / 16°c</div>
-      </div>
-    </main>
-  </div>
+  <div id="root"></div>
+  <footer>
+    Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>
+  </footer>
+
+  <script src="astronomy.browser.min.js"></script>
   <script src="main.js"></script>
-</body>
 </html>

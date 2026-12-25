@@ -1,42 +1,54 @@
-# Weather App
-A simple weather app that allows users to check the current weather in a specific city. The app provides information on temperature, weather conditions, and features a dynamic background that changes based on the current weather.
+# SkyBloom
+
+**Live demo** · _Coming soon_
+<!-- Replace _Coming soon_ above with [Open SkyBloom](YOUR_HOSTED_SITE_URL). -->
+
+SkyBloom is a React weather dashboard that shows what to expect over the next 24 hours and the coming week. Search for a city or allow location access to see local forecasts, daylight hours, and lunar events.
 
 ## Features
-1. Search: Enter the name of a city in the search box and press Enter to retrieve the current weather information.
-2. Weather Information: Display of city name, current temperature, weather condition, and a high-low temperature range.
-3. Background Image: The background image of the app changes dynamically based on the current weather condition.
-   
-## Getting Started
-1. Clone the repository to your local machine:
 
-```bash
-git clone https://github.com/your-username/weather-app.git
+- **Current conditions** — Check the temperature, daily high and low, humidity, wind speed, and chance of precipitation. Switch between °C and °F.
+- **Hourly timeline** — See sunrise, sunset, moonrise, and moonset alongside hourly temperatures in the selected city's local time.
+- **Seven-day outlook** — Compare daily highs and lows using color-coded temperature bars.
+- **Sky and weather details** — Find the lunar phase, peak UV index, air pressure, and wind gusts.
+- **Seasonal landscapes** — Watch petals, leaves, and snow drift across the scene. Indian cities get a monsoon theme from June through September. These effects follow the calendar and may differ from current conditions.
+- **Responsive design** — The layout adapts to smaller screens, shows loading placeholders, and respects reduced-motion preferences.
+
+## Run locally
+
+Install Node.js with npm, then run the following commands.
+
+```sh
+git clone https://github.com/Joshoua1/Simple-Weather.git
+cd Simple-Weather
+npm ci
+npm run dev
 ```
-2. Open the index.html file in your web browser.
 
-3. Enter the name of a city in the search box and press Enter to see the weather information.
+Open [SkyBloom on localhost](http://127.0.0.1:8000). Press `Ctrl+C` in the terminal to stop the server.
 
-## API Key
-This app uses the OpenWeatherMap API to fetch weather data. You will need to sign up for a free API key at OpenWeatherMap and replace the placeholder API key in the script.js file:
+Location access is optional. If you decline, type a city name and press Enter. Use the location button in the search bar to return to your current location.
 
-```bash
-const api = {
-  key: "YOUR_API_KEY",
-  base: "https://api.openweathermap.org/data/2.5/"
-};
+## Deploy to a static host
+
+Run `npm run build` to bundle the React app into `main.js`. Publish these files together at the root of your site.
+
+```text
+index.html
+main.js
+main.css
+skybloom.svg
+astronomy.browser.min.js
 ```
-## Images
-Place your background images in the same directory as the HTML file and update the image file names in the weatherBackgrounds object in the script.js file:
-```bash
-const weatherBackgrounds = {
-  'Clear': 'clear-sky.jpg',
-  'Clouds': 'cloud.jpg',
-  'Rain': 'rainy.jpg',
-  'Snow': 'snowy.jpg',
-};
-```
+
+Use HTTPS so visitors can enable browser location access. After deployment, add the hosted URL to the **Live demo** line at the top of this README.
+
+## Data and privacy
+
+[Open-Meteo](https://open-meteo.com/) provides city search and weather forecasts. Live data requires an internet connection. No API key is needed to run this project locally.
+
+When you allow location access, SkyBloom rounds your coordinates to two decimal places before requesting the forecast. [Astronomy Engine](https://github.com/cosinekitty/astronomy) calculates moonrise, moonset, and lunar phase in the browser.
+
 ## Author
-**Joshoua Simon**
-![image](https://github.com/Joshoua1/Simple-Weather/assets/94278805/abbd77f9-569f-4279-8225-910095a7a764)
 
-
+[Joshoua Simon](https://github.com/Joshoua1)
