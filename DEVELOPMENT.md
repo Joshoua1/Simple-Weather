@@ -11,4 +11,4 @@ With Node.js and npm installed, run `npm ci`, then `npm run dev`. Open http://12
 - main.css controls layout, themes and animations.
 - astronomy.browser.min.js provides lunar calculations.
 
-Run `npm run build` after editing the source. Keep the generated main.js with index.html, main.css and astronomy.browser.min.js for static hosting.
+Run `npm run build` after editing the source. Deploy the generated public/ directory for static hosting.

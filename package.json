@@ -2,8 +2,9 @@
   "name": "skybloom",
   "private": true,
   "scripts": {
-    "build": "esbuild app.jsx --bundle --minify --outfile=main.js",
-    "dev": "npm run build -- --servedir=. --serve=127.0.0.1:8000"
+    "bundle": "esbuild app.jsx --bundle --minify --outfile=main.js",
+    "build": "npm run bundle && node publish-assets.mjs",
+    "dev": "npm run bundle -- --servedir=. --serve=127.0.0.1:8000"
   },
   "dependencies": {
     "react": "19.2.4",

@@ -31,7 +31,7 @@ Location access is optional. If you decline, type a city name and press Enter. U
 
 ## Deploy to a static host
 
-Run `npm run build` to bundle the React app into `main.js`. Publish these files together at the root of your site.
+Run `npm run build` to bundle the React app into `main.js`. On Vercel, use `npm run build` as the Build Command and `public` as the Output Directory. The build places these files in `public/`.
 
 ```text
 index.html
