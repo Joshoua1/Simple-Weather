@@ -1,7 +1,7 @@
 # SkyBloom
 
 **Live demo** ·[Open SkyBloom](https://simple-weather-seven-kappa.vercel.app/)
-cccccccccc
+
 
 SkyBloom is a React weather dashboard that shows what to expect over the next 24 hours and the coming week. Search for a city or allow location access to see local forecasts, daylight hours, and lunar events.
 
