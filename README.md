@@ -1,7 +1,7 @@
 # SkyBloom
 
 **Live demo** ·[Open SkyBloom](https://simple-weather-seven-kappa.vercel.app/)
-
+cccccccccc
 
 SkyBloom is a React weather dashboard that shows what to expect over the next 24 hours and the coming week. Search for a city or allow location access to see local forecasts, daylight hours, and lunar events.
 
@@ -13,6 +13,16 @@ SkyBloom is a React weather dashboard that shows what to expect over the next 24
 - **Sky and weather details** — Find the lunar phase, peak UV index, air pressure, and wind gusts.
 - **Seasonal landscapes** — Watch petals, leaves, and snow drift across the scene. Indian cities get a monsoon theme from June through September. These effects follow the calendar and may differ from current conditions.
 - **Responsive design** — The layout adapts to smaller screens, shows loading placeholders, and respects reduced-motion preferences.
+
+## SkyBloom Earth
+
+Select **Earth** and search for a city like Pune, or select a country directly on the globe. A country search from the dashboard opens Earth automatically. Drag or use the arrow keys to rotate, scroll or pinch to zoom, and use the reset button to see the whole planet.
+
+Switch between temperature, US AQI, precipitation, wind, cloud cover, UV and daylight. Move the forecast slider up to 24 hours ahead. Earth uses UTC for comparisons across time zones.
+
+The map interpolates 60 global samples plus the selected location's samples. Country estimates average up to 16 land points distributed by area. The AQI estimate averages local US AQI readings, without population weighting. The highlighted warmest and coolest readings are sample extremes. Small regions and local weather patterns may be missed.
+
+Boundaries come from [Natural Earth via World Atlas](https://github.com/topojson/world-atlas). [Open-Meteo and CAMS](https://open-meteo.com/en/docs/air-quality-api) provide modeled air quality.
 
 ## Run locally
 
@@ -36,6 +46,7 @@ Run `npm run build` to bundle the React app into `main.js`. On Vercel, use `npm 
 ```text
 index.html
 main.js
+earth-map.js
 main.css
 skybloom.svg
 astronomy.browser.min.js

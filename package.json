@@ -2,13 +2,16 @@
   "name": "skybloom",
   "private": true,
   "scripts": {
-    "bundle": "esbuild app.jsx --bundle --minify --outfile=main.js",
+    "bundle": "esbuild globe.js --bundle --minify --outfile=earth-map.js && esbuild app.jsx --bundle --minify --outfile=main.js",
     "build": "npm run bundle && node publish-assets.mjs",
     "dev": "npm run bundle -- --servedir=. --serve=127.0.0.1:8000"
   },
   "dependencies": {
+    "d3-geo": "^3.1.2",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "esbuild": "0.27.3"

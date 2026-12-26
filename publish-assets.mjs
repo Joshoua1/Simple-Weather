@@ -3,6 +3,7 @@ import { copyFile, mkdir } from "node:fs/promises";
 const assets = [
   "index.html",
   "main.js",
+  "earth-map.js",
   "main.css",
   "skybloom.svg",
   "astronomy.browser.min.js",

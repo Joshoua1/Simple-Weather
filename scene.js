@@ -7,7 +7,7 @@ export function label(code) {
   return (code >= 71 && code <= 77) || code >= 85 ? "Snow" : "Rain";
 }
 // Layered mountain silhouettes, with a repeatable skyline across renders.
-export function landscape(night, wet, code = 0, season) {
+export function landscape(night, wet, code = 0, season, sky) {
   const colors = night
     ? [
         "#10244d",
@@ -58,6 +58,9 @@ export function landscape(night, wet, code = 0, season) {
       }),
     );
   }
+  if (sky.twilight && !wet)
+    colors.splice(0, 3, "#615b9e", "#ff956f", "#ffd7a0");
+  else if (!night && !wet) colors.splice(0, 3, "#387cd2", "#83cafa", "#d8f3ff");
   let seed = 13;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   let art = `<svg viewBox="0 0 1120 380" preserveAspectRatio="none" aria-hidden="true">
@@ -65,12 +68,25 @@ export function landscape(night, wet, code = 0, season) {
     <stop stop-color="${colors[0]}"/><stop offset=".47" stop-color="${colors[1]}"/>
     <stop offset=".64" stop-color="${colors[2]}"/><stop offset="1" stop-color="${colors[0]}"/>
     </linearGradient></defs><path fill="url(#sky)" d="M0 0H1120V380H0Z"/>
-    <svg overflow="visible" x="685" y="12" width="280" height="220" viewBox="0 0 280 220">
+    <svg overflow="visible" opacity="${sky.visible ? (wet ? 0.35 : 1) : 0}" x="${sky.x - 140}" y="${sky.y - 110}" width="280" height="220" viewBox="0 0 280 220">
     <g id="planet"><circle id="orb" cx="140" cy="110" r="85" fill="#fff4ca33"/>
     <circle cx="140" cy="110" r="57" fill="#fff7d5"/></g></svg>`;
   for (let i = 0; i < 42; i++) {
     art += `<ellipse cx="${random() * 1120}" cy="${random() * 175}" rx="${night ? 1 : random() * 95}" ry="${night ? 1 : random() * 3}" fill="white" opacity="${night ? 0.65 : 0.19}"/>`;
   }
+  if (code > 0) {
+    for (let i = 0; i < (wet ? 9 : 4); i++) {
+      art += `<g transform="translate(${random() * 1160 - 100} ${random() * 120 + 20})"><path class="cloudbank" style="animation-delay:-${i * 4}s" fill="${night ? "#9faed0" : "#fff"}" opacity="${wet ? 0.24 : 0.36}" d="M0 22Q10 8 35 12C47 -12 90 -8 108 5Q158 0 172 22Z"/></g>`;
+    }
+  }
+  if (night && !wet)
+    art +=
+      '<path class="meteor" d="M960 20l-42 16" stroke="white" stroke-width="1.5"/>';
+  if (!night && code < 3)
+    art +=
+      '<path class="birds" d="M510 55q8-3 13 4 6-8 14-5m17 20q6-3 11 3 4-7 11-5" fill="none" stroke="#213954" stroke-width="2"/>';
+  // Keep the mountains fixed across different cloud and star counts.
+  seed = 241;
   const layers = [
     [96, 165, 115, 148, 98, 166, 122, 175, 146, 191, 129, 101, 155],
     [165, 109, 173, 132, 174, 146, 187, 142, 197, 213, 168, 143, 96],
@@ -98,6 +114,12 @@ export function landscape(night, wet, code = 0, season) {
     }
   });
 
+  if (code === 45 || code === 48)
+    art +=
+      '<path class="cloudbank" fill="#e4edf6" opacity=".48" d="M-250 115H1400V228H-250Z" style="filter:blur(30px)"/>';
+  if (code >= 95)
+    art +=
+      '<path class="bolt" fill="#fff7db" d="M902 0l-64 82h29l-43 84 81-102h-35l57-64Z"/>';
   if (code >= 50) {
     const snow = label(code) === "Snow";
     for (let i = 0; i < 80; i++) {

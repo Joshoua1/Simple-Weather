@@ -1,3 +1,7 @@
+import { isCountry } from "./countryNames.js";
+import { Earth } from "./Earth.jsx";
+import { Air, Briefing, Settings, usePreferences } from "./Intelligence.jsx";
+import { Timeline, preview, skyAt } from "./Timeline.jsx";
 import { landscape, label } from "./scene.js";
 import React, { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -166,7 +170,8 @@ function useWeather() {
     setStatus(locating ? "Finding your location…" : "Updating weather…");
     try {
       let city;
-      if (query) {
+      if (typeof query === "object" && query) city = query;
+      else if (query) {
         const result = await get(
           "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" +
             encodeURIComponent(query),
@@ -197,7 +202,8 @@ function useWeather() {
         forecast_days: 7,
         current:
           "temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,pressure_msl",
-        hourly: "temperature_2m,weather_code,is_day,precipitation_probability",
+        hourly:
+          "temperature_2m,weather_code,is_day,precipitation_probability,uv_index,visibility,cloud_cover,apparent_temperature,relative_humidity_2m,wind_speed_10m,pressure_msl,wind_gusts_10m",
         daily:
           "temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,uv_index_max",
       });
@@ -210,6 +216,16 @@ function useWeather() {
         (["Asia/Kolkata", "Asia/Calcutta"].includes(forecast.timezone)
           ? "IN"
           : undefined);
+      if (query) {
+        const { name, country, latitude, longitude, country_code } = city;
+        forecast.savedCity = {
+          name,
+          country,
+          latitude,
+          longitude,
+          country_code,
+        };
+      }
       forecast.events = skyForecast(forecast, city);
       forecast.place = [city.name, city.country].filter(Boolean).join(", ");
       setData(forecast);
@@ -314,7 +330,7 @@ function SeasonIcon({ theme, size }) {
     </svg>
   ) : null;
 }
-function Header({ weather, theme, f, setF }) {
+function Header({ weather, theme, f, setF, profile }) {
   const { query, setQuery, load, status } = weather;
   return (
     <header>
@@ -335,8 +351,8 @@ function Header({ weather, theme, f, setF }) {
         </button>
         <input
           type="search"
-          aria-label="City"
-          placeholder="Search for a city..."
+          aria-label="City or country"
+          placeholder="Search city or country..."
           required
           maxLength={100}
           value={query}
@@ -356,21 +372,24 @@ function Header({ weather, theme, f, setF }) {
           <Art html={icon("locate")} />
         </button>
       </form>
-      <div className="units">
-        {[false, true].map((unit) => (
-          <button
-            key={String(unit)}
-            aria-pressed={f === unit}
-            onClick={() => setF(unit)}
-          >
-            {unit ? "°F" : "°C"}
-          </button>
-        ))}
+      <div className="tools">
+        <div className="units">
+          {[false, true].map((unit) => (
+            <button
+              key={String(unit)}
+              aria-pressed={f === unit}
+              onClick={() => setF(unit)}
+            >
+              {unit ? "°F" : "°C"}
+            </button>
+          ))}
+        </div>
+        <Settings weather={weather} profile={profile} />
       </div>
     </header>
   );
 }
-function Scene({ current, season }) {
+function Scene({ current, season, data }) {
   const ref = useRef();
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -386,20 +405,53 @@ function Scene({ current, season }) {
   }, []);
   const code = current?.weather_code ?? 0;
   const html = React.useMemo(
-    () => landscape(current?.is_day === 0, code >= 3, code, season),
-    [current?.is_day, code, season],
+    () =>
+      landscape(
+        current?.is_day === 0,
+        code >= 3,
+        code,
+        season,
+        skyAt(current, data),
+      ),
+    [current, code, season, data],
   );
+  const last = useRef(html);
+  const [old, setOld] = useState(null);
+  useLayoutEffect(() => {
+    if (last.current === html) return;
+    setOld(
+      last.current
+        .replaceAll('id="sky"', 'id="oldSky"')
+        .replaceAll("url(#sky)", "url(#oldSky)"),
+    );
+    last.current = html;
+    const timer = setTimeout(() => setOld(null), 650);
+    return () => clearTimeout(timer);
+  }, [html]);
   return (
-    <div ref={ref} id="scene" dangerouslySetInnerHTML={{ __html: html }} />
+    <div ref={ref} id="scene" aria-hidden="true">
+      <div dangerouslySetInnerHTML={{ __html: html }} />
+      {old && (
+        <div
+          className="previous"
+          key={current?.time}
+          dangerouslySetInnerHTML={{ __html: old }}
+        />
+      )}
+    </div>
   );
 }
-function Hero({ data, model }) {
+function Hero({ live, model: base, f, busy, step, select, data }) {
+  const model = step ? view(data, f) : base;
+  const day = data
+    ? Math.max(0, data.daily.time.indexOf(data.current.time.slice(0, 10)))
+    : 0;
   const { theme, date, temp, stats } = model;
   const c = data?.current,
     d = data?.daily;
   return (
     <section className="hero">
-      <Scene current={c} season={theme.season} />
+      <Scene data={data} current={c} season={theme.season} />
       <div className="copy">
         <div className="location">
           <h1 id="city">{data?.place ?? "SkyBloom"}</h1>
@@ -408,7 +460,10 @@ function Hero({ data, model }) {
             {theme.season}
           </span>
         </div>
-        <div id="date">{date}</div>
+        <div id="date">
+          {step > 0 && <b className="forecastTag">Forecast</b>}
+          {date}
+        </div>
         <div className="reading">
           <span id="temp">{c && temp(c.temperature_2m)}</span>
           <div>
@@ -417,13 +472,22 @@ function Hero({ data, model }) {
             </strong>
             {d && (
               <div id="range">
-                <span>Low {temp(d.temperature_2m_min[0])}</span>
-                <span>High {temp(d.temperature_2m_max[0])}</span>
+                <span>Low {temp(d.temperature_2m_min[day])}</span>
+                <span>High {temp(d.temperature_2m_max[day])}</span>
               </div>
             )}
           </div>
         </div>
       </div>
+      {live && (
+        <Timeline
+          data={live}
+          start={base.start}
+          step={step}
+          select={select}
+          busy={busy}
+        />
+      )}
       <div id="stats">
         {stats.map(([key, title, value]) => (
           <div className="stat" key={key}>
@@ -585,9 +649,32 @@ function Week({ daily: d, temp }) {
 detailNames.forEach((name, i) => (paths[name] = detailIcons[i]));
 function App() {
   const weather = useWeather();
+  const [earth, show] = useState(false);
+  const [command, send] = useState(null);
+  const openCity = (city) => {
+    show(false);
+    weather.load(city);
+  };
+  const search = (query) => {
+    if (!query) {
+      openCity();
+      return;
+    }
+    send({ query });
+    weather.setQuery("");
+  };
   const { data, status, busy } = weather;
-  const [f, setF] = useState(false);
+  const profile = usePreferences();
+  const f = profile.prefs.f;
+  const setF = (f) => profile.update({ f });
+  const [step, select] = useState(0);
+  useLayoutEffect(() => select(0), [data]);
   const model = React.useMemo(() => view(data, f), [data, f]);
+  const selected = React.useMemo(
+    () => (data ? preview(data, model.start, step) : null),
+    [data, model.start, step],
+  );
+  const index = model.start + step;
   useEffect(() => {
     if (!data) return;
     const city = data.place.split(",")[0];
@@ -599,28 +686,107 @@ function App() {
   }, [model.theme.season]);
   return (
     <>
-      <Header weather={weather} theme={model.theme} f={f} setF={setF} />
-      <main aria-busy={busy} className={data ? "" : "empty"}>
-        <div id="notice" role="status">
-          {status}
-        </div>
-        <Hero data={data} model={model} />
-        <Hourly data={data} model={model} />
-        <Week daily={data?.daily} temp={model.temp} />
-        <div id="details">
-          {detailNames.map((name, i) => (
-            <div key={name} className="panel metric">
-              <i>
-                <Art html={icon(name, 26)} />
-              </i>
-              <div>
-                {name}
-                <strong>{model.values[i]}</strong>
-              </div>
+      <Header
+        profile={profile}
+        weather={{
+          ...weather,
+          load: (q) => {
+            if (earth || (typeof q === "string" && isCountry(q))) {
+              show(true);
+              search(q);
+            } else weather.load(q);
+          },
+        }}
+        theme={model.theme}
+        f={f}
+        setF={setF}
+      />
+      <nav className="views" aria-label="Weather views">
+        <button aria-pressed={!earth} onClick={() => show(false)}>
+          Dashboard
+        </button>
+        <button
+          aria-pressed={earth}
+          onClick={() => {
+            if (!earth) {
+              send(data?.savedCity ? { query: data.savedCity } : null);
+              show(true);
+            }
+          }}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+            <path d="M2 12h20" />
+          </svg>
+          Earth
+        </button>
+      </nav>
+      {earth ? (
+        <Earth weather={{ command }} f={f} openCity={openCity} />
+      ) : (
+        <main aria-busy={busy} className={data ? "" : "empty"}>
+          <div id="notice" role="status">
+            {status}
+          </div>
+          <Hero
+            key={
+              data?.place +
+              data?.current.time +
+              data?.latitude +
+              data?.longitude
+            }
+            data={selected}
+            live={data}
+            step={step}
+            select={select}
+            model={model}
+            busy={busy}
+            f={f}
+          />
+          {selected && (
+            <Briefing
+              data={selected}
+              temp={model.temp}
+              index={index}
+              step={step}
+              prefs={profile.prefs}
+            />
+          )}
+          <Hourly data={data} model={model} />
+          <Week daily={data?.daily} temp={model.temp} />
+          {selected && (
+            <div className="intelligence">
+              <Air
+                selected={selected}
+                prefs={profile.prefs}
+                live={data}
+                index={index}
+              />
             </div>
-          ))}
-        </div>
-      </main>
+          )}
+          <div id="details">
+            {detailNames.map((name, i) => (
+              <div key={name} className="panel metric">
+                <i>
+                  <Art html={icon(name, 26)} />
+                </i>
+                <div>
+                  {name}
+                  <strong>{model.values[i]}</strong>
+                </div>
+              </div>
+            ))}
+          </div>
+        </main>
+      )}
     </>
   );
 }
